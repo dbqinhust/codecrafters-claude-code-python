@@ -54,7 +54,7 @@ def main():
             file_path = args["file_path"]
             with open(file_path, "r") as f:
                 file_contents = f.read()
-                print(f"Contents of {file_path}:\n{file_contents}")
+                print(file_contents)
 
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.

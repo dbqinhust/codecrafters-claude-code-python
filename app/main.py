@@ -51,6 +51,7 @@ def main():
         tool_calls = chat.choices[0].message.tool_calls
         if not tool_calls:
             print(chat.choices[0].message.content)
+            break
         else:
             for tc in tool_calls:
                 if tc.type == "function" and tc.function.name == "Read":

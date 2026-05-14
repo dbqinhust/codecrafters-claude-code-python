@@ -48,16 +48,17 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
     
-    if not chat.choices[0].message.tool_calls:
+    tool_calls = chat.choices[0].message.tool_calls
+    if not tool_calls:
         print(chat.choices[0].message.content)
-    
-    for tc in chat.choices[0].message.tool_calls:
-        if tc.type == "function" and tc.function.name == "Read":
-            args = json.loads(tc.function.arguments)
-            file_path = args["file_path"]
-            with open(file_path, "r") as f:
-                file_contents = f.read()
-                print(file_contents)
+    else:
+        for tc in tool_calls:
+            if tc.type == "function" and tc.function.name == "Read":
+                args = json.loads(tc.function.arguments)
+                file_path = args["file_path"]
+                with open(file_path, "r") as f:
+                    file_contents = f.read()
+                    print(file_contents)
 
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.

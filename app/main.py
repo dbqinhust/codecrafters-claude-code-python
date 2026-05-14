@@ -100,22 +100,25 @@ def main():
             break
         else:
             for tc in message.tool_calls:
-                if tc.type == "function" and tc.function.name == "Read":
-                    args = json.loads(tc.function.arguments)
-                    file_path = args["file_path"]
+                if tc.type != "function":
+                    continue
+
+                tool_name = tc.function.name
+                tool_args = json.loads(tc.function.arguments)
+
+                if tool_name == "Read":
+                    file_path = tool_args["file_path"]
                     with open(file_path, "r") as f:
                         file_contents = f.read()
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": file_contents})
-                elif tc.type == "function" and tc.function.name == "Write":
-                    args = json.loads(tc.function.arguments)
-                    file_path = args["file_path"]
-                    content = args["content"]
+                elif tool_name == "Write":
+                    file_path = tool_args["file_path"]
+                    content = tool_args["content"]
                     with open(file_path, "w") as f:
                         f.write(content)
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": ""})
-                elif tc.type == "function" and tc.function.name == "Bash":
-                    args = json.loads(tc.function.arguments)
-                    command = args["command"]
+                elif tool_name == "Bash":
+                    command = tool_args["command"]
                     completed_process = subprocess.run(
                         command,
                         shell=True,

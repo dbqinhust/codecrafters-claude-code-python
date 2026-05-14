@@ -1,6 +1,7 @@
 import argparse
 import os
 from pyexpat.errors import messages
+import subprocess
 import sys
 
 import json
@@ -58,6 +59,23 @@ def main():
                     }
                     }
                 }
+                },
+                {
+                "type": "function",
+                "function": {
+                    "name": "Bash",
+                    "description": "Execute a shell command",
+                    "parameters": {
+                    "type": "object",
+                    "required": ["command"],
+                    "properties": {
+                        "command": {
+                        "type": "string",
+                        "description": "The command to execute"
+                        }
+                    }
+                    }
+                }
                 }
         ]
     messages=[{"role": "user", "content": args.p}]
@@ -95,6 +113,17 @@ def main():
                     with open(file_path, "w") as f:
                         f.write(content)
                     messages.append({"role": "tool", "tool_call_id": tc.id, "content": ""})
+                elif tc.type == "function" and tc.function.name == "Bash":
+                    args = json.loads(tc.function.arguments)
+                    command = args["command"]
+                    completed_process = subprocess.run(
+                        command,
+                        shell=True,
+                        capture_output=True,
+                        text=True,
+                    )
+                    result = completed_process.stdout + completed_process.stderr
+                    messages.append({"role": "tool", "tool_call_id": tc.id, "content": result})
 
 
 

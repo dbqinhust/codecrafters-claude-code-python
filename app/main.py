@@ -47,7 +47,7 @@ def main():
         raise RuntimeError("no choices in response")
     
     for tc in chat.choices[0].message.tool_calls:
-        if tc.type == "function" and tc.function_call.name == "Read":
+        if tc.type == "function" and tc.function.arguments["name"] == "Read":
             file_path = tc.function.arguments["file_path"]
             with open(file_path, "r") as f:
                 file_contents = f.read()

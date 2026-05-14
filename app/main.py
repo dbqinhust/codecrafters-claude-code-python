@@ -2,6 +2,8 @@ import argparse
 import os
 import sys
 
+import json
+
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
@@ -47,12 +49,13 @@ def main():
         raise RuntimeError("no choices in response")
     
     for tc in chat.choices[0].message.tool_calls:
-        if tc.type == "function" and tc.function["name"] == "Read":
-            file_path = tc.function.arguments["file_path"]
+        if tc.type == "function" and tc.function.name == "Read":
+            args = json.loads(tc.function.arguments)
+            file_path = args["file_path"]
             with open(file_path, "r") as f:
                 file_contents = f.read()
                 print(f"Contents of {file_path}:\n{file_contents}")
-            
+
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)

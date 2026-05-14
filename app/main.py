@@ -1,5 +1,6 @@
 import argparse
 import os
+from pyexpat.errors import messages
 import sys
 
 import json
@@ -39,33 +40,26 @@ def main():
                }
         ]
     messages=[{"role": "user", "content": args.p}]
-    
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
             messages=messages,
             tools=tools
         )
-        messages.append(chat.choices[0].message)
 
+        
         tool_calls = chat.choices[0].message.tool_calls
         if not tool_calls:
             print(chat.choices[0].message.content)
-            break
         else:
             for tc in tool_calls:
-                messages.append({"role": "tool", "tool_call_id": tc.id, "content": chat})
+                if tc.type == "function" and tc.function.name == "Read":
+                    args = json.loads(tc.function.arguments)
+                    file_path = args["file_path"]
+                    with open(file_path, "r") as f:
+                        file_contents = f.read()
+                    messages.append({"role": "tool", "tool_call_id": tc.id, "content": file_contents})
 
-
-
-    if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
-    
-    
-
-
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
 
 
 

@@ -48,7 +48,7 @@ def main():
     
     for tc in chat.choices[0].message.tool_calls:
         if tc.type == "function" and tc.function_call.name == "Read":
-            file_path = tc.function_call.arguments["file_path"]
+            file_path = tc.function.arguments["file_path"]
             with open(file_path, "r") as f:
                 file_contents = f.read()
                 print(f"Contents of {file_path}:\n{file_contents}")

@@ -54,7 +54,7 @@ def main():
             break
         else:
             for tc in tool_calls:
-                messages.append({"role": "tool", "tool_call_id": tc.tool_call_id, "content": chat})
+                messages.append({"role": "tool", "tool_call_id": tc.id, "content": chat})
 
 
 

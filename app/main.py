@@ -46,7 +46,7 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
     
-    for tc in chat.choices[0].tool_calls:
+    for tc in chat.choices[0].message.tool_calls:
         if tc.type == "function" and tc.function_call.name == "Read":
             file_path = tc.function_call.arguments["file_path"]
             with open(file_path, "r") as f:

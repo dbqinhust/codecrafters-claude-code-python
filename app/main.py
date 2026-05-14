@@ -48,6 +48,9 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
     
+    if not chat.choices[0].message.tool_calls:
+        print(chat.choices[0].message.content)
+    
     for tc in chat.choices[0].message.tool_calls:
         if tc.type == "function" and tc.function.name == "Read":
             args = json.loads(tc.function.arguments)

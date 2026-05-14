@@ -5,7 +5,7 @@ import subprocess
 
 from openai import OpenAI
 
-from tool_definitions import CHAT_TOOLS
+from .tool_definitions import CHAT_TOOLS
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")

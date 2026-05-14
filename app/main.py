@@ -47,13 +47,20 @@ def main():
             tools=tools
         )
 
-        
-        tool_calls = chat.choices[0].message.tool_calls
-        if not tool_calls:
-            print(chat.choices[0].message.content)
+        message = chat.choices[0].message
+        messages.append(
+            {
+                "role": "assistant",
+                "content": message.content,
+                "tool_calls": message.tool_calls,
+            }
+        )
+
+        if not message.tool_calls:
+            print(message.content)
             break
         else:
-            for tc in tool_calls:
+            for tc in message.tool_calls:
                 if tc.type == "function" and tc.function.name == "Read":
                     args = json.loads(tc.function.arguments)
                     file_path = args["file_path"]

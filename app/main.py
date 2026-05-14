@@ -42,8 +42,17 @@ def main():
         ]
     )
 
+
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("no choices in response")
+    
+    for tc in chat.choices[0].tool_calls:
+        if tc.type == "function" and tc.function_call.name == "Read":
+            file_path = tc.function_call.arguments["file_path"]
+            with open(file_path, "r") as f:
+                file_contents = f.read()
+                print(f"Contents of {file_path}:\n{file_contents}")
+            
 
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!", file=sys.stderr)
